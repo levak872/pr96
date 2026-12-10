@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Дежурства ПР-96</title>
+
+<style>
+:root {
+    color-scheme: dark;
+    --bg: #0f172a;
+    --card: #1e293b;
+    --line: #475569;
+    --text: #f1f5f9;
+    --muted: #b8c5d6;
+    --accent: #38bdf8;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 16px;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.5 Arial, sans-serif;
+}
+
+main {
+    max-width: 940px;
+    margin: auto;
+}
+
+header, section {
+    padding: 22px;
+    margin-bottom: 18px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+}
+
+h1, h2, h3, p {
+    margin-top: 0;
+}
+
+h1 {
+    font-size: 28px;
+    margin-bottom: 6px;
+}
+
+h2 {
+    font-size: 22px;
+}
+
+h3 {
+    font-size: 18px;
+}
+
+.muted {
+    color: var(--muted);
+}
+
+.notice {
+    padding: 15px;
+    margin-bottom: 18px;
+    border-left: 4px solid #fbbf24;
+    border-radius: 8px;
+    background: #332c18;
+}
+
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+}
+
+.between {
+    justify-content: space-between;
+}
+
+button, select, input {
+    font: inherit;
+    padding: 11px 13px;
+    border-radius: 9px;
+    max-width: 100%;
+}
+
+button {
+    border: 0;
+    background: #3e536e;
+    color: white;
+    cursor: pointer;
+}
+
+button:hover {
+    filter: brightness(1.12);
+}
+
+button:disabled {
+    opacity: .45;
+    cursor: default;
+}
+
+input, select {
+    border: 1px solid #64748b;
+    background: var(--bg);
+    color: var(--text);
+}
+
+label {
+    display: block;
+}
+
+label select, label input {
+    display: block;
+    width: 100%;
+    margin-top: 6px;
+}
+
+.field {
+    flex: 1;
+    min-width: 220px;
+}
+
+.primary {
+    background: #38bdf8;
+    color: #082032;
+}
+
+.success {
+    background: #22c55e;
+    color: #052e16;
+    font-weight: bold;
+}
+
+.hero {
+    border-color: var(--accent);
+}
+
+.names {
+    font-size: clamp(23px, 5vw, 34px);
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+#selectionNote {
+    margin: 15px 0;
+    color: #fde68a;
+}
+
+.list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.list li:last-child {
+    border-bottom: 0;
+}
+
+.tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.tools button {
+    padding: 6px 9px;
+    font-size: 14px;
+}
+
+.badge {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 3px 7px;
+    border-radius: 6px;
+    background: #0f172a;
+    color: #bae6fd;
+    font-size: 13px;
+}
+
+.history-card {
+    padding: 15px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.history-card:last-child {
+    border-bottom: 0;
+}
+
+.history-card p {
+    margin-bottom: 6px;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.history-card strong {
+    color: #86efac;
+}
+
+.editor-space {
+    margin-top: 20px;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+#toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: 92%;
+    padding: 13px 18px;
+    background: #f1f5f9;
+    color: #0f172a;
+    border-radius: 10px;
+    box-shadow: 0 8px 30px #0005;
+    z-index: 10;
+}
+
+@media (max-width: 550px) {
+    body {
+        padding: 10px;
+    }
+
+    header, section {
+        padding: 16px;
+    }
+
+    .field {
+        min-width: 100%;
+    }
+}
+</style>
+</head>
+
+<body>
+<main>
+    <header>
+        <h1>Дежурства · ПР-96</h1>
+        <p class="muted">Убираемся вдвоём — учитываем каждого отдельно</p>
+
+        <div class="row between">
+            <span id="modeLabel">Студент · только просмотр</span>
+
+            <label>
+                Кто открыл сайт:
+                <select id="roleSelect">
+                    <option value="student">Студент</option>
+<option value="head">Гавриш — староста</option>
+                    <option value="deputy">
+                        Бондарь — заместитель старосты
+                    </option>
+                    <option value="curator">Куратор</option>
+                </select>
+            </label>
+        </div>
+    </header>
+
+    <div class="notice">
+        <strong>Локальная версия без паролей.</strong>
+        Выбор роли не проверяет личность.
+        Данные сохраняются только в этом браузере
+        и не передаются на другие устройства.
+    </div>
+
+    <section class="hero">
+        <h2>Следующие по очереди</h2>
+        <p id="nextNames" class="names"></p>
+
+        <p class="muted">
+            Если один человек отсутствует, выберите другого из очереди.
+            Уборка засчитывается только двум выбранным людям.
+        </p>
+
+        <div data-edit hidden>
+            <h3>Кто действительно убрался</h3>
+
+            <label>
+                Дата уборки:
+                <input id="dutyDate" type="date"
+                       min="2000-01-01" max="2100-12-31">
+            </label>
+
+            <div class="row editor-space">
+                <label class="field">
+                    Первый дежурный
+                    <select id="studentA"></select>
+                </label>
+
+                <label class="field">
+                    Второй дежурный
+                    <select id="studentB"></select>
+                </label>
+            </div>
+
+            <p id="selectionNote" role="status"></p>
+
+            <label>
+                Комментарий об отсутствии или замене:
+                <input id="comment" type="text" maxlength="300"
+                       placeholder="Например: Балашова отсутствовала">
+            </label>
+
+            <div class="row editor-space">
+                <button id="doneButton" class="success">
+                    Эти двое убрались
+                </button>
+
+                <button id="resetSelection">
+                    Выбрать первых двух
+                </button>
+            </div>
+
+            <p class="muted editor-space">
+                После подтверждения выбранные двое переходят
+                в конец очереди. Остальные остаются на своих
+                относительных местах.
+                Не выбранным людям уборка не засчитывается.
+            </p>
+        </div>
+    </section>
+
+    <section>
+        <h2>Очередь · <span id="total">0</span></h2>
+
+        <p class="muted">
+            Очередь общая: после замены можно составлять новые пары.
+            Роли старосты и заместителя не освобождают от дежурства.
+        </p>
+
+        <ol id="queueList" class="list"></ol>
+
+        <div data-edit class="editor-space" hidden>
+            <h3>Добавить студента</h3>
+
+            <form id="addForm" class="row">
+                <input id="newName" type="text" maxlength="80"
+                       placeholder="Фамилия"
+                       aria-label="Фамилия нового студента" required>
+
+                <button type="submit" class="primary">
+                    Добавить в конец
+                </button>
+            </form>
+
+            <p class="muted editor-space">
+                Изменение списка или порядка очереди отключает
+                отмену последней отметки. Перед изменениями
+                можно скачать резервную копию.
+            </p>
+        </div>
+    </section>
+
+    <section>
+        <div class="row between">
+            <h2>Журнал уборки</h2>
+
+            <button id="undoButton" data-edit hidden>
+                Отменить последнюю отметку
+            </button>
+        </div>
+
+        <p class="muted">
+            В журнале указаны фактические дежурные, дата
+            и роль человека, подтвердившего уборку.
+            Отсутствие можно указать в комментарии.
+        </p>
+
+        <div id="historyList"></div>
+    </section>
+
+    <section data-edit hidden>
+        <h2>Резервная копия</h2>
+
+        <p class="muted">
+Скачивайте копию, чтобы сохранить очередь и журнал.
+            Загрузка файла полностью заменит текущие данные.
+            Это ручной перенос, а не онлайн-синхронизация.
+        </p>
+
+        <div class="row">
+            <button id="exportButton">Скачать копию</button>
+            <button id="importButton">Загрузить копию</button>
+
+            <input id="importFile" type="file"
+                   accept=".json,application/json" hidden>
+        </div>
+    </section>
+</main>
+
+<div id="toast" role="status" hidden></div>
+
+<script>
+"use strict";
+
+const KEY = "pr96_individual_queue_v1";
+const $ = id => document.getElementById(id);
+
+const ROLES = {
+    student: {
+        name: "Студент",
+        canEdit: false
+    },
+    head: {
+        name: "Гавриш — староста",
+        canEdit: true
+    },
+    deputy: {
+        name: "Бондарь — заместитель старосты",
+        canEdit: true
+    },
+    curator: {
+        name: "Куратор",
+        canEdit: true
+    }
+};
+
+const INITIAL_NAMES = [
+    "Балашова", "Болин",
+    "Бондарь", "Гавриш",
+    "Высочанский", "Калтанов",
+    "Тахтарова", "Елкина",
+    "Довгань", "Ворона",
+    "Иванов", "Карлова",
+    "Стрельникова", "Синник",
+    "Миронов", "Мирошниченко",
+    "Морюха", "Попова",
+    "Контуш", "Гульнидеева",
+    "Корниенко", "Лобода",
+    "Морозенко", "Мысечко",
+    "Костюренко", "Полякова",
+    "Салмина", "Сорокина",
+    "Шония", "Станиславская",
+    "Сиделева", "Кривко",
+    "Сали", "Хавиков",
+    "Тупикина", "Шестакова"
+];
+
+let currentRole = "student";
+let toastTimer;
+let state;
+
+function activeRole() {
+    return ROLES[currentRole] || ROLES.student;
+}
+
+function canEdit() {
+    return activeRole().canEdit;
+}
+
+function today() {
+    const date = new Date();
+
+    return [
+        date.getFullYear(),
+        String(date.getMonth() + 1).padStart(2, "0"),
+        String(date.getDate()).padStart(2, "0")
+    ].join("-");
+}
+
+function validDate(value) {
+    if (
+        typeof value !== "string" ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(value)
+    ) {
+        return false;
+    }
+
+    const [y, m, d] = value.split("-").map(Number);
+
+    if (y < 2000 || y > 2100) {
+        return false;
+    }
+
+    const date = new Date(y, m - 1, d, 12);
+
+    return date.getFullYear() === y &&
+        date.getMonth() === m - 1 &&
+        date.getDate() === d;
+}
+
+function formatDate(value) {
+    const [y, m, d] = value.split("-").map(Number);
+
+    return new Date(y, m - 1, d, 12)
+        .toLocaleDateString("ru-RU");
+}
+
+function validName(value) {
+    return typeof value === "string" &&
+        value.trim().length > 0 &&
+        value.length <= 80;
+}
+
+function createState() {
+    const students = INITIAL_NAMES.map((name, index) => ({
+        id: "s" + (index + 1),
+        name,
+        role: name === "Гавриш"
+            ? "head"
+            : name === "Бондарь"
+                ? "deputy"
+                : "student"
+    }));
+
+    return {
+        version: 1,
+        nextId: students.length + 1,
+        students,
+        queue: students.map(student => student.id),
+        history: [],
+        undo: null
+    };
+}
+
+function validate(data) {
+    if (
+        !data ||
+        data.version !== 1 ||
+        !Number.isSafeInteger(data.nextId) ||
+        data.nextId < 1 ||
+        !Array.isArray(data.students) ||
+        data.students.length > 1000 ||
+        !Array.isArray(data.queue) ||
+        !Array.isArray(data.history) ||
+        data.history.length > 20000
+    ) {
+        throw new Error("Неверный формат данных.");
+    }
+
+    const ids = new Set();
+
+    for (const student of data.students) {
+        if (
+            !student ||
+            typeof student.id !== "string" ||
+            !/^s[1-9]\d*$/.test(student.id) ||
+            !Number.isSafeInteger(Number(student.id.slice(1))) ||
+            Number(student.id.slice(1)) >= data.nextId ||
+            ids.has(student.id) ||
+            !validName(student.name)
+        ) {
+            throw new Error("Некорректный список студентов.");
+        }
+ids.add(student.id);
+    }
+
+    if (
+        data.queue.length !== ids.size ||
+        new Set(data.queue).size !== ids.size ||
+        !data.queue.every(id => ids.has(id))
+    ) {
+        throw new Error("Некорректная очередь.");
+    }
+
+    for (const record of data.history) {
+        if (
+            !record ||
+            !validDate(record.date) ||
+            !Array.isArray(record.names) ||
+            record.names.length !== 2 ||
+            !record.names.every(validName) ||
+            typeof record.comment !== "string" ||
+            record.comment.length > 300
+        ) {
+            throw new Error("Некорректный журнал.");
+        }
+    }
+
+    return {
+        version: 1,
+        nextId: data.nextId,
+
+        students: data.students.map(student => ({
+            id: student.id,
+            name: student.name.trim(),
+            role: ["head", "deputy", "student"].includes(student.role)
+                ? student.role
+                : student.name.trim() === "Гавриш"
+                    ? "head"
+                    : student.name.trim() === "Бондарь"
+                        ? "deputy"
+                        : "student"
+        })),
+
+        queue: [...data.queue],
+
+        history: data.history.map(record => ({
+            date: record.date,
+            names: [...record.names],
+            comment: record.comment,
+            markedBy: typeof record.markedBy === "string"
+                ? record.markedBy.slice(0, 100)
+                : "Не указано"
+        })),
+
+        // После загрузки или перезапуска отмена недоступна.
+        undo: null
+    };
+}
+
+let startupWarning = "";
+
+try {
+    const saved = localStorage.getItem(KEY);
+    state = saved ? validate(JSON.parse(saved)) : createState();
+} catch (error) {
+    state = createState();
+
+    startupWarning =
+        "Не удалось прочитать сохранение. " +
+        "Открыт начальный список. " +
+        "Если есть резервная копия, загрузите её.";
+}
+
+function nameOf(id) {
+    const student = state.students.find(item => item.id === id);
+    return student ? student.name : "Неизвестный студент";
+}
+
+function notify(message) {
+    clearTimeout(toastTimer);
+
+    $("toast").textContent = message;
+    $("toast").hidden = false;
+
+    toastTimer = setTimeout(() => {
+        $("toast").hidden = true;
+    }, 5000);
+}
+
+function save() {
+    try {
+        localStorage.setItem(KEY, JSON.stringify(state));
+    } catch (error) {
+        alert(
+            "Браузер не смог сохранить изменения. " +
+            "Скачайте резервную копию до закрытия страницы."
+        );
+    }
+
+    render();
+}
+
+function makeButton(text, action) {
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.textContent = text;
+    button.addEventListener("click", action);
+
+    return button;
+}
+
+function resetSelection() {
+    $("studentA").value = state.queue[0] || "";
+    $("studentB").value = state.queue[1] || "";
+    updateSelectionNote();
+}
+
+function updateSelectionNote() {
+    const a = $("studentA").value;
+    const b = $("studentB").value;
+    const valid = Boolean(a && b && a !== b);
+
+    $("doneButton").disabled = !canEdit() || !valid;
+
+    if (!a || !b) {
+        $("selectionNote").textContent =
+            "Для уборки нужны два человека.";
+        return;
+    }
+
+    if (a === b) {
+        $("selectionNote").textContent =
+            "Нельзя выбрать одного человека дважды.";
+        return;
+    }
+
+    const selected = new Set([a, b]);
+
+    const waiting = state.queue
+        .slice(0, 2)
+        .filter(id => !selected.has(id))
+        .map(nameOf);
+
+    let message =
+        "Уборка будет засчитана: " + nameOf(a) + " и " + nameOf(b) + ".";
+
+    if (waiting.length) {
+        message +=
+            " Без отметки останутся: " + waiting.join(", ") + ".";
+    }
+
+    $("selectionNote").textContent = message;
+}
+
+function render() {
+    document.querySelectorAll("[data-edit]").forEach(element => {
+        element.hidden = !canEdit();
+    });
+$("modeLabel").textContent = canEdit()
+        ? activeRole().name + " · редактирование"
+        : "Студент · только просмотр";
+
+    $("total").textContent = state.queue.length;
+
+    if (state.queue.length >= 2) {
+        $("nextNames").textContent = state.queue
+            .slice(0, 2)
+            .map(nameOf)
+            .join(" и ");
+    } else if (state.queue.length === 1) {
+        $("nextNames").textContent =
+            nameOf(state.queue[0]) + " — нужен второй человек";
+    } else {
+        $("nextNames").textContent = "Список пуст";
+    }
+
+    for (const select of [$("studentA"), $("studentB")]) {
+        select.replaceChildren();
+
+        state.queue.forEach((id, index) => {
+            const option = document.createElement("option");
+
+            option.value = id;
+            option.textContent =
+                (index + 1) + ". " + nameOf(id);
+
+            select.appendChild(option);
+        });
+    }
+
+    resetSelection();
+    renderQueue();
+    renderHistory();
+
+    $("undoButton").disabled = !state.undo;
+}
+
+function renderQueue() {
+    $("queueList").replaceChildren();
+
+    state.queue.forEach((id, index) => {
+        const student = state.students.find(item => item.id === id);
+        const li = document.createElement("li");
+        const label = document.createElement("span");
+
+        label.textContent = (index + 1) + ". " + student.name;
+
+        if (student.role === "head" || student.role === "deputy") {
+            const badge = document.createElement("span");
+
+            badge.className = "badge";
+            badge.textContent = student.role === "head"
+                ? "Староста"
+                : "Заместитель старосты";
+
+            label.appendChild(badge);
+        }
+
+        li.appendChild(label);
+
+        if (canEdit()) {
+            const tools = document.createElement("div");
+            tools.className = "tools";
+
+            const up = makeButton("↑", () => moveStudent(index, -1));
+            up.disabled = index === 0;
+            up.title = "Выше в очереди";
+            up.setAttribute("aria-label", "Выше: " + student.name);
+
+            const down = makeButton("↓", () => moveStudent(index, 1));
+            down.disabled = index === state.queue.length - 1;
+            down.title = "Ниже в очереди";
+            down.setAttribute("aria-label", "Ниже: " + student.name);
+
+            tools.append(
+                up,
+                down,
+                makeButton("Фамилия", () => renameStudent(id)),
+                makeButton("Удалить", () => removeStudent(id))
+            );
+
+            li.appendChild(tools);
+        } else if (index < 2) {
+            const badge = document.createElement("span");
+
+            badge.className = "badge";
+            badge.textContent = "Следующий дежурный";
+
+            li.appendChild(badge);
+        }
+
+        $("queueList").appendChild(li);
+    });
+}
+
+function renderHistory() {
+    $("historyList").replaceChildren();
+
+    if (!state.history.length) {
+        const empty = document.createElement("p");
+
+        empty.className = "muted";
+        empty.textContent = "Пока нет отметок.";
+
+        $("historyList").appendChild(empty);
+        return;
+    }
+
+    state.history.slice().reverse().forEach(record => {
+        const card = document.createElement("div");
+        card.className = "history-card";
+
+        const date = document.createElement("p");
+        date.className = "muted";
+        date.textContent = formatDate(record.date);
+
+        const names = document.createElement("strong");
+        names.textContent = record.names.join(" и ") + " — убрались";
+
+        const author = document.createElement("p");
+        author.className = "muted";
+        author.textContent =
+            "Отметку поставил(а): " + (record.markedBy || "Не указано");
+
+        card.append(date, names, author);
+
+        if (record.comment) {
+            const comment = document.createElement("p");
+            comment.textContent = record.comment;
+card.appendChild(comment);
+        }
+
+        $("historyList").appendChild(card);
+    });
+}
+
+function moveStudent(index, direction) {
+    if (!canEdit()) return;
+
+    const target = index + direction;
+
+    if (target < 0 || target >= state.queue.length) return;
+
+    [state.queue[index], state.queue[target]] =
+        [state.queue[target], state.queue[index]];
+
+    state.undo = null;
+    save();
+}
+
+function renameStudent(id) {
+    if (!canEdit()) return;
+
+    const student = state.students.find(item => item.id === id);
+    if (!student) return;
+
+    const result = prompt("Исправьте фамилию:", student.name);
+    if (result === null) return;
+
+    const name = result.trim();
+
+    if (!validName(name)) {
+        alert("Введите фамилию длиной от 1 до 80 символов.");
+        return;
+    }
+
+    student.name = name;
+    state.undo = null;
+
+    save();
+}
+
+function removeStudent(id) {
+    if (!canEdit()) return;
+
+    if (!confirm("Удалить из очереди: " + nameOf(id) + "?")) {
+        return;
+    }
+
+    state.students = state.students.filter(student => student.id !== id);
+    state.queue = state.queue.filter(item => item !== id);
+    state.undo = null;
+
+    save();
+}
+
+$("roleSelect").addEventListener("change", event => {
+    currentRole = Object.prototype.hasOwnProperty.call(
+        ROLES, event.target.value
+    ) ? event.target.value : "student";
+
+    $("comment").value = "";
+    render();
+});
+
+$("studentA").addEventListener("change", updateSelectionNote);
+$("studentB").addEventListener("change", updateSelectionNote);
+$("resetSelection").addEventListener("click", resetSelection);
+
+$("doneButton").addEventListener("click", () => {
+    if (!canEdit()) return;
+
+    const a = $("studentA").value;
+    const b = $("studentB").value;
+    const date = $("dutyDate").value;
+
+    if (
+        !a || !b || a === b ||
+        !state.queue.includes(a) ||
+        !state.queue.includes(b)
+    ) {
+        alert("Выберите двух разных студентов.");
+        return;
+    }
+
+    if (!validDate(date)) {
+        alert("Выберите корректную дату с 2000 по 2100 год.");
+        return;
+    }
+
+    const names = [nameOf(a), nameOf(b)];
+
+    const confirmed = confirm(
+        "Подтвердить уборку?\n\n" +
+        names.join(" и ") + "\n" +
+        formatDate(date) + "\n\n" +
+        "Отмечает: " + activeRole().name + "\n\n" +
+        "Эти двое перейдут в конец очереди."
+    );
+
+    if (!confirmed) return;
+
+    if (state.history.length >= 20000) {
+        alert("Журнал заполнен. Скачайте резервную копию.");
+        return;
+    }
+
+    state.undo = {
+        queue: [...state.queue],
+        historyLength: state.history.length
+    };
+
+    state.history.push({
+        date,
+        names,
+        comment: $("comment").value.trim().slice(0, 300),
+        markedBy: activeRole().name
+    });
+
+    state.queue = state.queue.filter(id => id !== a && id !== b);
+    state.queue.push(a, b);
+
+    $("comment").value = "";
+
+    save();
+    notify("Уборка засчитана обоим. Очередь обновлена.");
+});
+
+$("undoButton").addEventListener("click", () => {
+    if (!canEdit() || !state.undo) return;
+
+    if (!confirm(
+        "Удалить последнюю отметку и восстановить очередь до неё?"
+    )) {
+        return;
+    }
+
+    state.queue = [...state.undo.queue];
+    state.history.length = state.undo.historyLength;
+    state.undo = null;
+
+    save();
+    notify("Последняя отметка отменена.");
+});
+
+$("addForm").addEventListener("submit", event => {
+    event.preventDefault();
+
+    if (!canEdit()) return;
+
+    if (state.students.length >= 1000) {
+        alert("Достигнут предел: 1000 студентов.");
+        return;
+    }
+
+    const name = $("newName").value.trim();
+
+    if (!validName(name)) {
+        alert("Введите фамилию длиной от 1 до 80 символов.");
+        return;
+    }
+
+    const duplicate = state.students.some(student =>
+        student.name.toLocaleLowerCase() === name.toLocaleLowerCase()
+    );
+
+    if (duplicate && !confirm(
+        "Такая фамилия уже есть. Добавить ещё одного человека?"
+)) {
+        return;
+    }
+
+    if (state.nextId >= Number.MAX_SAFE_INTEGER) {
+        alert("Не удалось создать новый идентификатор.");
+        return;
+    }
+
+    const id = "s" + state.nextId++;
+
+    state.students.push({
+        id,
+        name,
+        role: "student"
+    });
+
+    state.queue.push(id);
+    state.undo = null;
+
+    $("addForm").reset();
+
+    save();
+    notify("Студент добавлен в конец очереди.");
+});
+
+$("exportButton").addEventListener("click", () => {
+    if (!canEdit()) return;
+
+    const blob = new Blob(
+        [JSON.stringify(state, null, 2)],
+        { type: "application/json;charset=utf-8" }
+    );
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "pr96-queue-" + today() + ".json";
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+
+$("importButton").addEventListener("click", () => {
+    if (canEdit()) {
+        $("importFile").click();
+    }
+});
+
+$("importFile").addEventListener("change", async event => {
+    const file = event.target.files[0];
+
+    if (!file) return;
+
+    try {
+        if (!canEdit()) return;
+
+        if (file.size > 5 * 1024 * 1024) {
+            throw new Error("Файл больше 5 МБ.");
+        }
+
+        const imported = validate(JSON.parse(await file.text()));
+
+        if (!canEdit()) return;
+
+        if (!confirm(
+            "Полностью заменить очередь и журнал данными из файла?"
+        )) {
+            return;
+        }
+
+        state = imported;
+        $("comment").value = "";
+
+        save();
+        notify("Резервная копия загружена.");
+    } catch (error) {
+        alert("Не удалось загрузить копию: " + error.message);
+    } finally {
+        event.target.value = "";
+    }
+});
+
+$("dutyDate").value = today();
+
+render();
+
+if (startupWarning) {
+    notify(startupWarning);
+}
+</script>
+</body>
+</html>
